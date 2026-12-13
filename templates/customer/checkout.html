@@ -1,0 +1,44 @@
+{% extends 'dashboard_base.html' %}
+{% load ui %}
+{% block title %}Checkout{% endblock %}
+{% block page_title %}Checkout{% endblock %}
+{% block dash_content %}
+<form method="post" class="row g-4">{% csrf_token %}
+  <div class="col-lg-7">
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between"><h5>Delivery address</h5><a href="{% url 'accounts:address_add' %}?next=checkout">+ New address</a></div>
+      {% for radio in form.address %}
+      <div class="form-check border rounded-3 p-2 ps-5 mb-2">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+      {% endfor %}
+      {% for e in form.address.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="card p-3 mb-3">
+      <h5>Payment method</h5>
+      {% for radio in form.payment_method %}
+      <div class="form-check border rounded-3 p-2 ps-5 mb-2">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+      {% endfor %}
+      {% for e in form.payment_method.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="card p-3">
+      <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+      {{ form.notes|bs }}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <h5>Order from {{ summary.restaurant.name }}</h5>
+      <ul class="list-unstyled mb-3">
+        {% for line in summary.items %}<li class="d-flex justify-content-between"><span>{{ line.quantity }} &times; {{ line.name }}</span><span>&#8377;{{ line.line_total }}</span></li>{% endfor %}
+      </ul>
+      <dl class="row mb-2">
+        <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end">&#8377;{{ summary.subtotal }}</dd>
+        <dt class="col-7 fw-normal">Delivery fee</dt><dd class="col-5 text-end">&#8377;{{ summary.delivery_fee }}</dd>
+        <dt class="col-7 fw-normal">Discount{% if summary.coupon %} ({{ summary.coupon.code }}){% endif %}</dt><dd class="col-5 text-end text-success">- &#8377;{{ summary.discount }}</dd>
+        <dt class="col-7">Total</dt><dd class="col-5 text-end fw-bold fm-price">&#8377;{{ summary.total }}</dd>
+      </dl>
+      <button type="submit" class="btn btn-fm w-100">Place order</button>
+      <a class="btn btn-link w-100" href="{% url 'cart:view' %}">Back to cart</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

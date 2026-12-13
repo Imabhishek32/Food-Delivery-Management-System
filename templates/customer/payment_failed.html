@@ -1,0 +1,14 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Payment failed{% endblock %}
+{% block page_title %}Payment{% endblock %}
+{% block dash_content %}
+<div class="card p-5 text-center mx-auto" style="max-width:520px">
+  <i class="bi bi-x-circle-fill display-1 text-danger"></i>
+  <h3 class="mt-2">Payment failed</h3>
+  <p class="text-muted">Your payment for order <strong>{{ order.order_number }}</strong> could not be completed. No money has been taken. Your order is still saved - you can retry or cancel it.</p>
+  <div class="d-flex gap-2 justify-content-center">
+    {% if order.payment_status != 'paid' and order.status != 'cancelled' %}<a class="btn btn-fm" href="{% url 'payments:pay' order.order_number %}">Try again</a>{% endif %}
+    <a class="btn btn-outline-fm" href="{% url 'orders:tracking' order.order_number %}">View order</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container"><div class="auth-card card p-4" style="max-width:560px">
+  <h1 class="section-title h3 mb-3">Create your account</h1>
+  <form method="post" class="needs-validation" novalidate>{% csrf_token %}
+    {% include 'partials/form_fields.html' %}
+    <button type="submit" class="btn btn-fm w-100">Sign up</button>
+  </form>
+  <p class="small mt-3 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+</div></div>
+{% endblock %}

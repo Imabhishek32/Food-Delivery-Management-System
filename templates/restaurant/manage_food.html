@@ -1,0 +1,35 @@
+{% extends 'dashboard_base.html' %}
+{% load static ui %}
+{% block title %}Manage food{% endblock %}
+{% block page_title %}Manage food items{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+  <form method="get" class="d-flex gap-1"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search food"><button class="btn btn-fm" type="submit"><i class="bi bi-search"></i></button></form>
+  <a class="btn btn-fm" href="{% url 'food:add' %}"><i class="bi bi-plus-lg"></i> Add food</a>
+</div>
+<div class="table-card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th>Available</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for f in page_obj %}
+  <tr>
+    <td><div class="d-flex align-items-center gap-2"><img src="{% if f.image %}{{ f.image.url }}{% else %}{% static 'images/food-placeholder.svg' %}{% endif %}" alt="" width="48" height="48" class="rounded-3" style="object-fit:cover"><div>{{ f.name }}{% if f.is_veg %} <span class="veg-dot"></span>{% endif %}</div></div></td>
+    <td>{{ f.category.name }}</td>
+    <td>&#8377;{{ f.price }}{% if f.discount_percent %}<div class="small text-danger">{{ f.discount_percent }}% off</div>{% endif %}</td>
+    <td><span class="badge text-bg-{{ f.inventory.status|badge }}">{{ f.inventory.quantity }}</span></td>
+    <td>
+      <form method="post" action="{% url 'food:toggle' f.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-sm {% if f.is_available %}btn-success{% else %}btn-secondary{% endif %}">{% if f.is_available %}Yes{% else %}No{% endif %}</button>
+      </form>
+    </td>
+    <td class="text-end">
+      <div class="d-flex gap-1 justify-content-end">
+        <a class="btn btn-sm btn-outline-fm" href="{% url 'food:edit' f.pk %}" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{% url 'food:delete' f.pk %}" data-confirm="Delete {{ f.name }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+      </div>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No food items yet. <a href="{% url 'food:add' %}">Add your first dish</a>.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

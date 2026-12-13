@@ -1,0 +1,11 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Payment successful{% endblock %}
+{% block page_title %}Payment{% endblock %}
+{% block dash_content %}
+<div class="card p-5 text-center mx-auto" style="max-width:520px">
+  <i class="bi bi-check-circle-fill display-1 text-success"></i>
+  <h3 class="mt-2">Payment successful!</h3>
+  <p class="text-muted">Thank you. We received &#8377;{{ order.total }} for order <strong>{{ order.order_number }}</strong>. A confirmation email is on its way.</p>
+  <a class="btn btn-fm" href="{% url 'orders:tracking' order.order_number %}">Track my order</a>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block dash_content %}
+<div class="card p-4" style="max-width:600px">
+  <form method="post" novalidate>{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}">
+    {% include 'partials/form_fields.html' %}
+    <button type="submit" class="btn btn-fm">Save address</button>
+    <a class="btn btn-link" href="{% url 'accounts:profile' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

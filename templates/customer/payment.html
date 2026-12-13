@@ -1,0 +1,25 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}Pay for order{% endblock %}
+{% block page_title %}Complete your payment{% endblock %}
+{% block dash_content %}
+<div class="card p-4 text-center mx-auto" style="max-width:520px">
+  <i class="bi bi-credit-card-2-front display-3 text-primary"></i>
+  <h4 class="mt-2">Order {{ order.order_number }}</h4>
+  <p class="text-muted mb-1">{{ order.restaurant.name }}</p>
+  <p class="fs-2 fm-price mb-3">&#8377;{{ payment.amount }}</p>
+  <div id="payment-data" hidden
+       data-key="{{ razorpay_key_id }}" data-order-id="{{ payment.razorpay_order_id }}" data-amount="{{ amount_paise }}"
+       data-description="Order {{ order.order_number }}" data-prefill-name="{{ order.customer_name }}"
+       data-prefill-email="{{ order.customer_email }}" data-prefill-contact="{{ order.customer_phone }}"
+       data-verify-url="{{ verify_url }}" data-failed-url="{{ failed_url }}"
+       data-success-url="{{ success_url }}" data-failure-url="{{ failure_url }}"></div>
+  <button id="pay-button" class="btn btn-fm btn-lg" type="button"><i class="bi bi-lock"></i> Pay securely</button>
+  <p class="small text-muted mt-3 mb-0">Test mode: use card 4111 1111 1111 1111, any future expiry and any CVV, or Razorpay's test UPI id <code>success@razorpay</code>.</p>
+  <a class="btn btn-link mt-2" href="{% url 'orders:tracking' order.order_number %}">Pay later</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="{% static 'js/payment.js' %}"></script>
+{% endblock %}

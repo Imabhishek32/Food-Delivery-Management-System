@@ -1,0 +1,32 @@
+{% extends 'dashboard_base.html' %}
+{% load static ui %}
+{% block title %}Restaurant dashboard{% endblock %}
+{% block page_title %}{{ restaurant.name }}{% endblock %}
+{% block dash_content %}
+{% if not restaurant.is_approved %}
+<div class="alert alert-warning">Your restaurant is <strong>{{ restaurant.get_status_display }}</strong>. Customers can order only after an admin approves it.</div>
+{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="value">{{ today_orders }}</div><div class="label">Orders today</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card alt1"><div class="value">{{ pending_orders }}</div><div class="label">Pending orders</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card alt2"><div class="value">&#8377;{{ total_revenue }}</div><div class="label">Revenue (delivered)</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card alt4"><div class="value">{{ low_stock }}</div><div class="label">Low / out-of-stock items</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card p-3"><h5>Last 7 days</h5><canvas id="salesChart" height="150"></canvas></div></div>
+  <div class="col-lg-5">
+    <div class="table-card">
+      <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">Recent orders</h5><a href="{% url 'orders:manage' %}">Manage</a></div>
+      <div class="table-responsive"><table class="table mb-0"><tbody>
+        {% for o in recent_orders %}<tr><td>{{ o.order_number }}<div class="small text-muted">{{ o.customer_name }}</div></td><td>&#8377;{{ o.total }}</td><td><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td class="text-center text-muted py-3">No orders yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+</div>
+{{ chart|json_script:"sales-chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

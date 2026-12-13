@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Restaurants{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-3">Restaurants</h1>
+  <form method="get" class="card p-3 mb-4">
+    <div class="row g-2">
+      <div class="col-md-5"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or cuisine"></div>
+      <div class="col-md-3"><select name="city" class="form-select" aria-label="City">
+        <option value="">All cities</option>
+        {% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select></div>
+      <div class="col-md-2"><input type="text" name="cuisine" value="{{ cuisine }}" class="form-control" placeholder="Cuisine"></div>
+      <div class="col-md-2"><button class="btn btn-fm w-100" type="submit"><i class="bi bi-search"></i> Filter</button></div>
+    </div>
+  </form>
+  <div class="row g-4">
+    {% for r in page_obj %}<div class="col-md-6 col-lg-4">{% include 'partials/restaurant_card.html' %}</div>
+    {% empty %}<div class="col-12 text-center text-muted py-5">No restaurants match your search.</div>{% endfor %}
+  </div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

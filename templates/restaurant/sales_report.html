@@ -1,0 +1,33 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}Sales report{% endblock %}
+{% block page_title %}Sales report{% endblock %}
+{% block dash_content %}
+<form method="get" class="row g-2 mb-4" style="max-width:560px">
+  <div class="col-sm-4"><label class="form-label small" for="from">From</label><input id="from" type="date" name="from" value="{{ start|date:'Y-m-d' }}" class="form-control"></div>
+  <div class="col-sm-4"><label class="form-label small" for="to">To</label><input id="to" type="date" name="to" value="{{ end|date:'Y-m-d' }}" class="form-control"></div>
+  <div class="col-sm-4 d-flex align-items-end"><button class="btn btn-fm w-100" type="submit">Apply</button></div>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card"><div class="value">{{ total_orders }}</div><div class="label">Orders in period</div></div></div>
+  <div class="col-md-4"><div class="stat-card alt2"><div class="value">{{ delivered_orders }}</div><div class="label">Delivered</div></div></div>
+  <div class="col-md-4"><div class="stat-card alt1"><div class="value">&#8377;{{ revenue }}</div><div class="label">Revenue (delivered orders)</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card p-3 mb-4"><canvas id="salesChart" height="160"></canvas></div>
+    <div class="table-card"><h5>Daily breakdown</h5><div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Date</th><th>Orders</th><th>Delivered</th><th class="text-end">Revenue</th></tr></thead><tbody>
+      {% for r in table %}<tr><td>{{ r.date|date:"d M Y" }}</td><td>{{ r.orders }}</td><td>{{ r.delivered }}</td><td class="text-end">&#8377;{{ r.revenue }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">No orders in this period.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  <div class="col-lg-5"><div class="table-card"><h5>Top selling items</h5><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Item</th><th>Sold</th><th class="text-end">Revenue</th></tr></thead><tbody>
+    {% for i in top_items %}<tr><td>{{ i.food_name }}</td><td>{{ i.qty }}</td><td class="text-end">&#8377;{{ i.revenue }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="text-center text-muted py-3">No delivered orders yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{{ chart|json_script:"sales-chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'dashboard_base.html' %}
+{% load ui %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block page_title %}Order {{ order.order_number }}{% endblock %}
+{% block dash_content %}
+<div class="card p-4 mb-4">
+  {% if order.status == 'cancelled' %}
+    <div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> This order was cancelled.{% if order.cancellation_reason %} Reason: {{ order.cancellation_reason }}{% endif %}</div>
+  {% else %}
+    <ul class="timeline">
+      {% for value, label in steps %}
+      <li class="{% if forloop.counter0 <= current_index %}done{% endif %}"><span class="dot"><i class="bi bi-check"></i></span><div>{{ label }}</div></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="table-card mb-3">
+      <h5>Items from {{ order.restaurant.name }}</h5>
+      <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th class="text-end">Total</th></tr></thead><tbody>
+        {% for i in order.items.all %}<tr><td>{{ i.food_name }}</td><td>&#8377;{{ i.unit_price }}</td><td>{{ i.quantity }}</td><td class="text-end">&#8377;{{ i.line_total }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <dl class="row mt-3 mb-0">
+        <dt class="col-8 fw-normal">Subtotal</dt><dd class="col-4 text-end">&#8377;{{ order.subtotal }}</dd>
+        <dt class="col-8 fw-normal">Delivery fee</dt><dd class="col-4 text-end">&#8377;{{ order.delivery_fee }}</dd>
+        <dt class="col-8 fw-normal">Discount</dt><dd class="col-4 text-end">- &#8377;{{ order.discount }}</dd>
+        <dt class="col-8">Total</dt><dd class="col-4 text-end fw-bold">&#8377;{{ order.total }}</dd>
+      </dl>
+    </div>
+    <div class="table-card">
+      <h5>Status history</h5>
+      <ul class="list-unstyled mb-0">
+        {% for h in order.status_history.all %}<li class="mb-1"><span class="badge text-bg-{{ h.status|badge }}">{{ h.get_status_display }}</span> <span class="text-muted small">{{ h.created_at|date:"d M Y, H:i" }}{% if h.note %} &middot; {{ h.note }}{% endif %}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3 mb-3">
+      <h5>Details</h5>
+      <p class="mb-1"><strong>Payment:</strong> {{ order.get_payment_method_display }} <span class="badge text-bg-{{ order.payment_status|badge }}">{{ order.get_payment_status_display }}</span></p>
+      <p class="mb-1"><strong>Deliver to:</strong> {{ order.delivery_address }}</p>
+      <p class="mb-1"><strong>Phone:</strong> {{ order.customer_phone }}</p>
+      {% if order.notes %}<p class="mb-1"><strong>Notes:</strong> {{ order.notes }}</p>{% endif %}
+      <p class="mb-0 text-muted small">Placed {{ order.created_at|date:"d M Y, H:i" }}</p>
+    </div>
+    {% if can_pay and user.role == 'customer' %}
+    <a class="btn btn-fm w-100 mb-2" href="{% url 'payments:pay' order.order_number %}"><i class="bi bi-credit-card"></i> Pay now</a>
+    {% endif %}
+    {% if order.is_cancellable_by_customer and user.role == 'customer' %}
+    <form method="post" action="{% url 'orders:cancel' order.order_number %}" data-confirm="Cancel this order?">{% csrf_token %}
+      <input type="hidden" name="reason" value="Cancelled by customer">
+      <button type="submit" class="btn btn-outline-danger w-100">Cancel order</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

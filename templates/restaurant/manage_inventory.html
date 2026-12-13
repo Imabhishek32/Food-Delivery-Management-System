@@ -1,0 +1,32 @@
+{% extends 'dashboard_base.html' %}
+{% load ui %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block dash_content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="stat-card alt1"><div class="value">{{ counts.low }}</div><div class="label">Low stock</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card alt4"><div class="value">{{ counts.out }}</div><div class="label">Out of stock</div></div></div>
+</div>
+<form method="get" class="mb-3" style="max-width:260px">
+  <select name="status" class="form-select" data-autosubmit aria-label="Filter">
+    <option value="">All items</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+</form>
+<div class="table-card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Item</th><th>Status</th><th>Quantity</th><th>Alert at</th><th></th></tr></thead>
+  <tbody>
+  {% for inv in page_obj %}
+  <tr>
+    <td>{{ inv.food_item.name }}<div class="small text-muted">{{ inv.food_item.category.name }}</div></td>
+    <td><span class="badge text-bg-{{ inv.status|badge }}">{{ inv.get_status_display }}</span></td>
+    <td><form id="inv-form-{{ inv.pk }}" method="post" action="{% url 'inventory:update' inv.pk %}">{% csrf_token %}</form>
+      <input form="inv-form-{{ inv.pk }}" type="number" name="quantity" min="0" value="{{ inv.quantity }}" class="form-control form-control-sm" style="width:100px" aria-label="Quantity"></td>
+    <td><input form="inv-form-{{ inv.pk }}" type="number" name="minimum_stock" min="0" value="{{ inv.minimum_stock }}" class="form-control form-control-sm" style="width:100px" aria-label="Minimum stock"></td>
+    <td><button form="inv-form-{{ inv.pk }}" class="btn btn-sm btn-fm" type="submit">Save</button></td>
+  </tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No inventory records.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

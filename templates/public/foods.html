@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Food menu{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="section-title mb-3">Find your food</h1>
+  <form method="get" class="card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4"><label class="form-label small" for="q">Search</label><input id="q" type="search" name="q" value="{{ q }}" class="form-control" placeholder="Burger, pizza, restaurant..."></div>
+      <div class="col-md-2"><label class="form-label small" for="category">Category</label>
+        <select id="category" name="category" class="form-select"><option value="">All</option>
+          {% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == active_category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-1"><label class="form-label small" for="min_price">Min &#8377;</label><input id="min_price" type="number" min="0" step="1" name="min_price" value="{{ min_price }}" class="form-control"></div>
+      <div class="col-md-1"><label class="form-label small" for="max_price">Max &#8377;</label><input id="max_price" type="number" min="0" step="1" name="max_price" value="{{ max_price }}" class="form-control"></div>
+      <div class="col-md-2"><label class="form-label small" for="sort">Sort</label>
+        <select id="sort" name="sort" class="form-select">
+          <option value="">Name</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+        </select></div>
+      <div class="col-md-1"><div class="form-check"><input class="form-check-input" type="checkbox" name="veg" value="1" id="veg" {% if veg %}checked{% endif %}><label class="form-check-label small" for="veg">Veg</label></div></div>
+      <div class="col-md-1"><button class="btn btn-fm w-100" type="submit"><i class="bi bi-funnel"></i></button></div>
+    </div>
+  </form>
+  <div class="row g-4">
+    {% for food in page_obj %}<div class="col-sm-6 col-lg-3">{% include 'partials/food_card.html' %}</div>
+    {% empty %}<div class="col-12 text-center text-muted py-5">No food items match your filters.</div>{% endfor %}
+  </div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

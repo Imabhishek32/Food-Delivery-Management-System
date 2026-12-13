@@ -1,0 +1,12 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Restaurant profile{% endblock %}
+{% block page_title %}{% if restaurant %}Restaurant profile{% else %}Create your restaurant{% endif %}{% endblock %}
+{% block dash_content %}
+{% if restaurant %}<p>Status: <span class="badge text-bg-{% if restaurant.is_approved %}success{% else %}warning{% endif %}">{{ restaurant.get_status_display }}</span></p>{% endif %}
+<div class="card p-4" style="max-width:820px">
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include 'partials/form_fields.html' %}
+    <button type="submit" class="btn btn-fm">Save restaurant</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero mb-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="display-5">Hungry? Get the food you love, delivered fast.</h1>
+        <p class="lead mb-4">Order from the best restaurants near you and track your meal in real time.</p>
+        <form class="search-box" action="{% url 'food:list' %}" method="get">
+          <input type="search" name="q" class="form-control" placeholder="Search burgers, pizza, ramen..." aria-label="Search food">
+          <button class="btn btn-fm rounded-pill px-4" type="submit">Search</button>
+        </form>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block text-center"><i class="bi bi-bag-heart" style="font-size:9rem;opacity:.85"></i></div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <h3 class="section-title mb-3">Categories</h3>
+  <div class="row g-3 mb-5">
+    {% for c in categories %}
+    <div class="col-4 col-md-3 col-lg-2">
+      <a class="cat-chip" href="{% url 'food:list' %}?category={{ c.slug }}"><i class="bi {{ c.icon|default:'bi-egg-fried' }}"></i>{{ c.name }}</a>
+    </div>
+    {% empty %}<p class="text-muted">No categories yet.</p>{% endfor %}
+  </div>
+
+  <div class="voucher mb-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div><h3 class="mb-1">Get Discount Voucher up to 20%</h3><p class="mb-0 opacity-75">Use code <strong>WELCOME20</strong> at checkout on orders above &#8377;200.</p></div>
+    <a class="btn btn-light rounded-pill px-4" href="{% url 'food:list' %}">Order now</a>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="section-title mb-0">Featured restaurants</h3><a href="{% url 'restaurants:list' %}">View all</a>
+  </div>
+  <div class="row g-4 mb-5">
+    {% for r in restaurants %}<div class="col-md-6 col-lg-4">{% include 'partials/restaurant_card.html' %}</div>
+    {% empty %}<p class="text-muted">No restaurants have been approved yet.</p>{% endfor %}
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="section-title mb-0">Popular dishes</h3><a href="{% url 'food:list' %}">View all</a>
+  </div>
+  <div class="row g-4">
+    {% for food in foods %}<div class="col-sm-6 col-lg-3">{% include 'partials/food_card.html' %}</div>
+    {% empty %}<p class="text-muted">No dishes available yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

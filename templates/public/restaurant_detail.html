@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ restaurant.name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% if not restaurant.is_approved %}
+  <div class="alert alert-warning">This restaurant is <strong>{{ restaurant.get_status_display }}</strong> and is not visible to customers yet.</div>
+  {% endif %}
+  <div class="card mb-4 overflow-hidden">
+    <img src="{% if restaurant.cover_image %}{{ restaurant.cover_image.url }}{% else %}{% static 'images/restaurant-placeholder.svg' %}{% endif %}" alt="{{ restaurant.name }}" style="height:220px;object-fit:cover">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h1 class="h3 mb-1">{{ restaurant.name }}</h1>
+          <div class="text-muted">{{ restaurant.cuisine|default:"Multi-cuisine" }} &middot; {{ restaurant.address_line }}, {{ restaurant.city }}</div>
+        </div>
+        {% if restaurant.is_open %}<span class="badge text-bg-success">Open now</span>{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+      </div>
+      {% if restaurant.description %}<p class="mt-2 mb-2">{{ restaurant.description }}</p>{% endif %}
+      <div class="d-flex flex-wrap gap-3 small">
+        <span><i class="bi bi-star-fill text-warning"></i> {% if restaurant.avg_rating %}{{ restaurant.avg_rating|floatformat:1 }} ({{ restaurant.review_count }}){% else %}No ratings yet{% endif %}</span>
+        <span><i class="bi bi-clock"></i> ~{{ restaurant.avg_delivery_minutes }} min</span>
+        <span><i class="bi bi-bicycle"></i> Delivery &#8377;{{ restaurant.delivery_fee }}</span>
+        <span><i class="bi bi-bag"></i> Min order &#8377;{{ restaurant.min_order_amount }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <a class="btn btn-sm {% if not active_category %}btn-fm{% else %}btn-outline-fm{% endif %}" href="{% url 'restaurants:detail' restaurant.slug %}">All</a>
+    {% for c in categories %}
+    <a class="btn btn-sm {% if active_category == c.slug %}btn-fm{% else %}btn-outline-fm{% endif %}" href="?category={{ c.slug }}">{{ c.name }}</a>
+    {% endfor %}
+    <form method="get" class="ms-auto d-flex gap-1">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search menu">
+      <button class="btn btn-sm btn-fm" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+  </div>
+
+  <div class="row g-4 mb-5">
+    {% for food in foods %}<div class="col-sm-6 col-lg-3">{% include 'partials/food_card.html' %}</div>
+    {% empty %}<p class="text-muted">No menu items found.</p>{% endfor %}
+  </div>
+
+  <h3 class="section-title">Reviews</h3>
+  {% if can_review %}
+  <form method="post" action="{% url 'restaurants:add_review' restaurant.slug %}" class="card p-3 mb-3">{% csrf_token %}
+    <div class="row g-2">
+      <div class="col-md-2"><select name="rating" class="form-select" aria-label="Rating">
+        {% for i in "54321" %}<option value="{{ i }}">{{ i }} star{% if i != "1" %}s{% endif %}</option>{% endfor %}</select></div>
+      <div class="col-md-8"><input type="text" name="comment" class="form-control" placeholder="Share your experience" maxlength="500"></div>
+      <div class="col-md-2"><button class="btn btn-fm w-100" type="submit">Submit</button></div>
+    </div>
+  </form>
+  {% endif %}
+  {% for review in reviews %}
+  <div class="card p-3 mb-2">
+    <div><strong>{{ review.customer.display_name }}</strong> <span class="text-warning">{% for i in "12345"|slice:review.rating %}<i class="bi bi-star-fill"></i>{% endfor %}</span></div>
+    {% if review.comment %}<div class="text-muted">{{ review.comment }}</div>{% endif %}
+  </div>
+  {% empty %}<p class="text-muted">No reviews yet.</p>{% endfor %}
+</div>
+{% endblock %}

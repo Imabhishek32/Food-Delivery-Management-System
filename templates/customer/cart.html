@@ -1,0 +1,68 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}My cart{% endblock %}
+{% block page_title %}Shopping cart{% endblock %}
+{% block dash_content %}
+{% if summary.items %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="table-card">
+      <p class="mb-2 text-muted">Ordering from <strong>{{ summary.restaurant.name }}</strong></p>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Item</th><th>Price</th><th style="width:170px">Quantity</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        {% for line in summary.items %}
+        <tr>
+          <td>{{ line.name }}{% if not line.available or line.stock < line.quantity %}<div class="text-danger small">Not enough stock</div>{% endif %}</td>
+          <td>&#8377;{{ line.unit_price }}</td>
+          <td>
+            <form method="post" action="{% url 'cart:update' %}" class="d-flex gap-1">{% csrf_token %}
+              <input type="hidden" name="food_id" value="{{ line.food_item_id }}">
+              <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="20" class="form-control form-control-sm" aria-label="Quantity">
+              <button class="btn btn-sm btn-outline-fm" type="submit">Update</button>
+            </form>
+          </td>
+          <td>&#8377;{{ line.line_total }}</td>
+          <td>
+            <form method="post" action="{% url 'cart:remove' %}">{% csrf_token %}
+              <input type="hidden" name="food_id" value="{{ line.food_item_id }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove {{ line.name }}"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody></table></div>
+      <form method="post" action="{% url 'cart:clear' %}" class="mt-3" data-confirm="Remove all items from your cart?">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger" type="submit">Clear cart</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5>Order summary</h5>
+      {% if summary.coupon %}
+      <div class="alert alert-success py-2 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-ticket-perforated"></i> {{ summary.coupon.code }} applied</span>
+        <form method="post" action="{% url 'cart:remove_coupon' %}">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0" type="submit">Remove</button></form>
+      </div>
+      {% else %}
+      <form method="post" action="{% url 'cart:apply_coupon' %}" class="input-group mb-3">{% csrf_token %}
+        <input type="text" name="code" class="form-control" placeholder="Coupon code" aria-label="Coupon code" maxlength="30">
+        <button class="btn btn-outline-fm" type="submit">Apply</button>
+      </form>
+      {% endif %}
+      <dl class="row mb-2">
+        <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end">&#8377;{{ summary.subtotal }}</dd>
+        <dt class="col-7 fw-normal">Delivery fee</dt><dd class="col-5 text-end">&#8377;{{ summary.delivery_fee }}</dd>
+        <dt class="col-7 fw-normal">Discount</dt><dd class="col-5 text-end text-success">- &#8377;{{ summary.discount }}</dd>
+        <dt class="col-7">Total</dt><dd class="col-5 text-end fw-bold fm-price">&#8377;{{ summary.total }}</dd>
+      </dl>
+      <a class="btn btn-fm w-100" href="{% url 'orders:checkout' %}">Proceed to checkout</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card p-5 text-center"><i class="bi bi-cart-x display-3 text-muted"></i><h4 class="mt-3">Your cart is empty</h4>
+  <p class="text-muted">Add something delicious to get started.</p>
+  <div><a class="btn btn-fm" href="{% url 'food:list' %}">Browse food</a></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block dash_content %}
+<div class="card p-4" style="max-width:720px">
+  <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>{% csrf_token %}
+    {% include 'partials/form_fields.html' %}
+    <button type="submit" class="btn btn-fm">Save</button>
+    <a class="btn btn-link" href="{% url 'food:manage' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

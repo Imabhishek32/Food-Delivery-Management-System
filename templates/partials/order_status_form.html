@@ -1,0 +1,13 @@
+{% load ui %}
+{% with options=transitions|get_item:order.status %}
+{% if options %}
+<form method="post" action="{% url 'orders:update_status' order.pk %}" class="d-flex flex-wrap gap-1">
+  {% csrf_token %}
+  <select name="status" class="form-select form-select-sm w-auto" aria-label="New status">
+    {% for value, label in options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>
+  <input type="text" name="note" class="form-control form-control-sm w-auto" maxlength="300" placeholder="Note / reason">
+  <button type="submit" class="btn btn-sm btn-fm">Update</button>
+</form>
+{% else %}<span class="text-muted small">No further action</span>{% endif %}
+{% endwith %}

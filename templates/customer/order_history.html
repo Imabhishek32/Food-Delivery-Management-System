@@ -1,0 +1,28 @@
+{% extends 'dashboard_base.html' %}
+{% load ui %}
+{% block title %}Order history{% endblock %}
+{% block page_title %}Order history{% endblock %}
+{% block dash_content %}
+<form method="get" class="mb-3 d-flex gap-2" style="max-width:320px">
+  <select name="status" class="form-select" data-autosubmit aria-label="Filter by status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-fm" type="submit">Filter</button></noscript>
+</form>
+<div class="table-card">
+  <div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Order</th><th>Date</th><th>Restaurant</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for o in page_obj %}
+    <tr>
+      <td><a href="{% url 'orders:tracking' o.order_number %}">{{ o.order_number }}</a></td>
+      <td>{{ o.created_at|date:"d M Y" }}</td><td>{{ o.restaurant.name }}</td><td>&#8377;{{ o.total }}</td>
+      <td><span class="badge text-bg-{{ o.payment_status|badge }}">{{ o.get_payment_status_display }}</span></td>
+      <td><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No orders found.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

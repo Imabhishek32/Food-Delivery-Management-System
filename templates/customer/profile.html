@@ -1,0 +1,34 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block dash_content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <h5 class="mb-3">Personal details</h5>
+      <p class="text-muted small">Email: {{ user.email }}</p>
+      <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {% with form=user_form %}{% include 'partials/form_fields.html' %}{% endwith %}
+        {% with form=profile_form %}{% include 'partials/form_fields.html' %}{% endwith %}
+        <button type="submit" class="btn btn-fm">Save changes</button>
+      </form>
+    </div>
+  </div>
+  {% if user.role == 'customer' %}
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">Delivery addresses</h5><a class="btn btn-sm btn-fm" href="{% url 'accounts:address_add' %}">+ Add</a></div>
+      {% for a in addresses %}
+      <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-start">
+        <div><strong>{{ a.label }}</strong>{% if a.is_default %} <span class="badge text-bg-success">Default</span>{% endif %}<div class="small text-muted">{{ a.full_address }}</div><div class="small">{{ a.phone }}</div></div>
+        <div class="d-flex gap-1">
+          <a class="btn btn-sm btn-outline-fm" href="{% url 'accounts:address_edit' a.pk %}" aria-label="Edit address"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{% url 'accounts:address_delete' a.pk %}" data-confirm="Delete this address?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete address"><i class="bi bi-trash"></i></button></form>
+        </div>
+      </div>
+      {% empty %}<p class="text-muted">No saved addresses.</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
